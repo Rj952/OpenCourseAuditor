@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT deployment guide — OpenCourse Auditor</title>
+<meta name="description" content="Push OpenCourse Auditor to every reviewer's browser with the tools your IT team already uses. No servers, accounts or firewall changes.">
+<link rel="icon" href="icon128.png">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="in">
+  <div class="top"><a class="brand" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0b6e6d"/><circle cx="21" cy="21" r="11" fill="none" stroke="#fff" stroke-width="4"/><path d="M29 29l9 9" stroke="#f2a93b" stroke-width="5" stroke-linecap="round"/><path d="M15.5 21.5l4 4 7-8" fill="none" stroke="#f2a93b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>OpenCourse Auditor</a><nav aria-label="Trust pages"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility</a><a href="it-deployment.html" aria-current="page">IT deployment</a></nav></div>
+  <p class="kicker">Trust · For IT teams</p>
+  <h1>Deploy across your institution</h1>
+  <p class="lead">Push OpenCourse Auditor to every reviewer's browser with the tools your IT team already uses. No servers, accounts or firewall changes.</p>
+</div><div class="madras" aria-hidden="true"></div></header>
+<main id="main">
+
+<div class="summary">
+  <div><b>No servers</b><span>Nothing to host, no accounts and no firewall changes. It runs entirely in the browser.</span></div>
+  <div style="--c:#f2a93b"><b>Chrome &amp; Edge</b><span>Version 116 or later on Windows, macOS, ChromeOS and Linux.</span></div>
+  <div style="--c:#1f6fb0"><b>Force-install ready</b><span>Push it to staff with Google Admin, Microsoft Intune, Group Policy or Jamf.</span></div>
+</div>
+
+<h2>Extension IDs</h2>
+<table>
+  <thead><tr><th scope="col">Store</th><th scope="col">Extension ID</th></tr></thead>
+  <tbody>
+    <tr><td>Chrome Web Store</td><td>Published here after store approval</td></tr>
+    <tr><td>Microsoft Edge Add-ons</td><td>Published here after store approval</td></tr>
+  </tbody>
+</table>
+
+<h2>Google Admin console (Chrome and ChromeOS)</h2>
+<ol>
+  <li>Go to <strong>Devices → Chrome → Apps &amp; extensions → Users &amp; browsers</strong> and choose the staff organisational unit.</li>
+  <li>Click <strong>+ → Add from Chrome Web Store</strong>, search for <em>OpenCourse Auditor</em> (or add by ID).</li>
+  <li>Set the installation policy to <strong>Force install + pin to browser toolbar</strong>.</li>
+</ol>
+
+<h2>Microsoft Intune or Group Policy (Windows)</h2>
+<p>Microsoft Edge — policy <code>ExtensionInstallForcelist</code>:</p>
+<pre>&lt;edge-extension-id&gt;;https://edge.microsoft.com/extensionwebstorebase/v1/crx</pre>
+<p>Google Chrome — policy <code>ExtensionInstallForcelist</code>:</p>
+<pre>&lt;chrome-extension-id&gt;;https://clients2.google.com/service/update2/crx</pre>
+<p>In Intune, use <strong>Devices → Configuration → Settings catalog</strong>, search for "Control which extensions are installed silently", and add the line above.</p>
+
+<h2>Jamf / macOS configuration profile</h2>
+<pre>&lt;key&gt;ExtensionInstallForcelist&lt;/key&gt;
+&lt;array&gt;
+  &lt;string&gt;&lt;chrome-extension-id&gt;;https://clients2.google.com/service/update2/crx&lt;/string&gt;
+&lt;/array&gt;</pre>
+<p>Use the preference domain <code>com.google.Chrome</code> (or <code>com.microsoft.Edge</code> with the Edge line).</p>
+
+<h2>What staff see</h2>
+<ul>
+  <li>The extension appears pinned in the toolbar. Clicking it opens the side panel.</li>
+  <li>On the first scan the browser asks once for permission to read pages. This optional site access lets the scan check course platforms on any address. Staff click <strong>Allow</strong>.</li>
+  <li>Reviews are stored per browser profile. Staff share or combine work with <em>Dashboard → Data &amp; help → Export / Import</em>.</li>
+</ul>
+
+<h2>Security summary for reviewers</h2>
+<table>
+  <thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead>
+  <tbody>
+    <tr><td>Remote code</td><td>None. All code is packaged in the extension (Manifest V3, default content security policy).</td></tr>
+    <tr><td>Network calls</td><td>None made by the extension.</td></tr>
+    <tr><td>Data storage</td><td>Local extension storage in the user's browser profile only.</td></tr>
+    <tr><td>Authentication</td><td>None. No accounts.</td></tr>
+    <tr><td>Third-party libraries</td><td>None. Fonts are packaged under the SIL Open Font License.</td></tr>
+    <tr><td>Updates</td><td>Delivered automatically through the browser's store.</td></tr>
+    <tr><td>Source review</td><td>Full source code is available to institutional security teams on request.</td></tr>
+  </tbody>
+</table>
+<p>See also the <a href="privacy.html">privacy policy</a> and the <a href="accessibility.html">accessibility statement and conformance report</a>.</p>
+
+</main>
+<footer><div class="madras" aria-hidden="true"></div><div class="in"><span>Created by <strong>Dr. Rohan Jowallah</strong> · OpenCourse Auditor</span><span><a href="./">Home</a> · <a href="privacy.html">Privacy</a> · <a href="accessibility.html">Accessibility</a> · <a href="it-deployment.html">IT deployment</a> · <a href="mailto:rohanjowallah@gmail.com">Contact</a></span></div></footer>
+</body>
+</html>

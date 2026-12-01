@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCourse Auditor — course accessibility &amp; quality review, as you browse</title>
+<meta name="description" content="A free, open-access browser extension that reviews online courses for accessibility and quality as you browse: page scans, rubric ratings, issues reports, correction plans and course comparisons.">
+<meta property="og:title" content="OpenCourse Auditor">
+<meta property="og:description" content="Review any online course for accessibility and quality — as you browse it. Free and open access.">
+<link rel="icon" href="icon128.png">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url("fonts/bricolage.woff2") format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/jakarta.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{
+  --ink:#0e2326;--ink2:#364a4f;--muted:#586a6f;--bg:#fbf6ec;--panel:#fff;--soft:#f3eee3;--line:#e5ddcc;
+  --night:#062a2e;--night2:#0b3b40;--nink:#f4fbf9;--nmuted:#a9c9c5;
+  --teal:#0b6e6d;--aqua:#22b3a6;--gold:#f2a93b;--goldink:#1d1300;--coral:#e4572e;--sky:#1f6fb0;--plum:#7a3e9d;--leaf:#2e7d32;--rust:#c2410c;
+  --red:#b42318;--green:#1f7a3e;--amber:#8a5300;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;--font:"Plus Jakarta Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --madras:repeating-linear-gradient(90deg,var(--teal) 0 30px,var(--gold) 30px 42px,var(--coral) 42px 50px,var(--aqua) 50px 80px,var(--night2) 80px 86px,var(--gold) 86px 98px);
+}
+@media (prefers-color-scheme:dark){:root{--ink:#eaf3f1;--ink2:#c5d6d3;--muted:#9fb5b1;--bg:#071a1d;--panel:#0e2629;--soft:#133034;--line:#1f4146;--teal:#4fc8c0}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.65 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.05;margin:0}
+a{color:inherit}:focus-visible{outline:3px solid #b9a2ff;outline-offset:3px;border-radius:8px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;background:#fff;color:#000;padding:8px 12px;z-index:9}
+.madras{height:8px;background:var(--madras)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:16px;font-weight:800;font-size:16px;text-decoration:none;border:2px solid transparent;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:linear-gradient(180deg,#f8bd5d,var(--gold));color:var(--goldink);box-shadow:0 16px 30px -14px rgba(242,169,59,.9)}
+.btn.ghost{border-color:rgba(255,255,255,.35);color:#fff}
+.btn.ghost:hover{border-color:var(--gold)}
+.btn svg{width:20px;height:20px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;color:var(--nink);overflow:hidden;
+  background:radial-gradient(60% 80% at 85% 10%,rgba(34,179,166,.55),transparent 60%),radial-gradient(50% 70% at 5% 95%,rgba(242,169,59,.35),transparent 60%),radial-gradient(40% 50% at 50% 60%,rgba(31,111,176,.35),transparent 70%),var(--night)}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none}
+.nav{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0}
+.brand{display:flex;gap:11px;align-items:center;font-family:var(--display);font-weight:800;font-size:21px;text-decoration:none;letter-spacing:-.02em}
+.brand svg{width:40px;height:40px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.nav ul{list-style:none;display:flex;gap:6px;margin:0;padding:6px;flex-wrap:wrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;backdrop-filter:blur(8px)}
+.nav ul a{display:block;padding:7px 15px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;color:var(--nmuted)}
+.nav ul a:hover{background:rgba(255,255,255,.1);color:#fff}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:50px 0 90px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:700;color:var(--nmuted);margin-bottom:22px}
+.eyebrow b{background:var(--gold);color:var(--goldink);border-radius:999px;padding:2px 10px;font-size:12px}
+.hero h1{font-size:clamp(44px,6.4vw,84px);font-weight:800;color:#fff;margin-bottom:24px}
+.hero h1 .hl{color:var(--gold);position:relative;white-space:nowrap}
+.hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.12em;background:var(--madras);border-radius:4px;opacity:.9}
+.hero .lead{font-size:20px;color:var(--nmuted);max-width:34em;margin:0 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;font-size:14px;color:var(--nmuted);font-weight:600}
+.trust span{display:inline-flex;align-items:center;gap:8px}.trust i{width:8px;height:8px;border-radius:50%;background:var(--aqua);display:inline-block}
+
+/* Product shot: browser + side panel */
+.shot{position:relative;perspective:1600px}
+.browser{background:#f7f5ef;border-radius:18px;box-shadow:0 50px 90px -30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;transform:rotateY(-9deg) rotateX(4deg);transform-origin:left center;color:#0e2326}
+.chrome{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#e9e5da}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#d4cfc2}.chrome i:nth-child(1){background:#ef6a5a}.chrome i:nth-child(2){background:#f4bf4f}.chrome i:nth-child(3){background:#61c454}
+.chrome span{margin-left:10px;flex:1;background:#fff;border-radius:8px;font-size:11px;padding:4px 10px;color:#586a6f}
+.split{display:grid;grid-template-columns:1fr 210px;min-height:360px}
+.course{padding:18px 18px;font-size:12px}
+.course .ctitle{font-weight:800;font-family:var(--display);font-size:18px;margin:0 0 8px;letter-spacing:-.02em}
+.course .ln{height:7px;border-radius:4px;background:#e2ddd1;margin:7px 0}
+.course .img{height:70px;border-radius:10px;background:linear-gradient(135deg,#0b6e6d,#22b3a6);margin:12px 0;outline:3px solid #d92d20;outline-offset:3px;position:relative}
+.course .img::after{content:"No alt text";position:absolute;right:6px;top:6px;background:#d92d20;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px}
+.course .lk{display:inline-block;color:#0b6e6d;text-decoration:underline;outline:3px dashed #f79009;outline-offset:2px;margin-top:6px;font-weight:700}
+.panel{background:#fbf6ec;border-left:1px solid #e5ddcc;font-size:11px}
+.panel .ph{background:#062a2e;color:#fff;padding:10px;font-family:var(--display);font-weight:800;font-size:13px}
+.panel .rb{height:5px;background:var(--madras)}
+.panel .bd{padding:10px}
+.panel .scan{display:block;text-align:center;background:var(--gold);color:var(--goldink);font-weight:800;border-radius:10px;padding:7px;margin-bottom:12px}
+.mini{position:relative;background:#fff;border:1px solid #e5ddcc;border-top:3px solid var(--acc,#0b6e6d);border-radius:3px 12px 12px 12px;padding:8px;margin:18px 0 8px}
+.mini .tab{position:absolute;top:-17px;left:-1px;background:var(--acc,#0b6e6d);color:#fff;font-weight:800;font-size:10px;padding:1px 9px;border-radius:7px 7px 0 0}
+.mini .sg{background:#fdf0d8;border-radius:7px;padding:4px 6px;margin:5px 0;font-size:10px}
+.pills{display:flex;gap:3px;flex-wrap:wrap}.pills b{border:1px solid #d6ccb6;border-radius:999px;padding:1px 6px;font-size:9.5px}
+.pills b.r{background:#b42318;border-color:#b42318;color:#fff}.pills b.g{background:#1f7a3e;border-color:#1f7a3e;color:#fff}
+.float{position:absolute;background:#fff;color:#0e2326;border-radius:16px;padding:12px 14px;box-shadow:0 24px 50px -20px rgba(0,0,0,.55);font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center}
+.float .n{font-family:var(--display);font-size:26px;line-height:1}
+.f1{left:-28px;bottom:-26px}.f1 .n{color:#b42318}
+.f2{right:-14px;top:-24px}.f2 .n{color:#0b6e6d}
+
+/* ---------- Sections ---------- */
+section{padding:96px 0}
+.kicker{display:inline-flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.14em;font-size:13px;font-weight:800;color:var(--teal);margin-bottom:14px}
+.kicker::before{content:"";width:28px;height:6px;border-radius:3px;background:var(--madras)}
+h2{font-size:clamp(34px,4.4vw,56px);font-weight:800;margin-bottom:16px;max-width:18ch}
+.sub{font-size:19px;color:var(--ink2);max-width:40em;margin:0 0 44px}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(190px,auto);gap:16px}
+.tile{border-radius:24px;padding:26px;position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.tile h3{font-size:24px;font-weight:800;margin:0 0 8px}
+.tile p{margin:0;color:var(--ink2);font-size:16px}
+.tile .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:14px;background:var(--soft);color:var(--ink2)}
+.t-big{grid-column:span 4;grid-row:span 2;color:#fff;border:0;background:radial-gradient(70% 90% at 100% 0%,rgba(34,179,166,.55),transparent 60%),var(--night)}
+.t-big p{color:var(--nmuted);max-width:30em}.t-big .tag{background:rgba(255,255,255,.1);color:#fff}
+.t-big ul{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.t-big li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.t-big li::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--gold)}
+.t-gold{grid-column:span 2;background:linear-gradient(160deg,#f8c46c,var(--gold));border:0;color:var(--goldink)}.t-gold p{color:#3d2a00}.t-gold .tag{background:rgba(0,0,0,.08);color:var(--goldink)}
+.t-aqua{grid-column:span 2;background:#0b6e6d;border:0;color:#fff}.t-aqua p{color:#d9f1ee}.t-aqua .tag{background:rgba(0,0,0,.28);color:#fff}
+.t-3{grid-column:span 2}.t-3.sky{border-top:6px solid var(--sky)}.t-3.plum{border-top:6px solid var(--plum)}.t-3.leaf{border-top:6px solid var(--leaf)}
+.t-wide{grid-column:span 6;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;background:var(--soft)}
+.flow{display:flex;gap:10px;flex-wrap:wrap}
+.flow span{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:800;font-family:var(--display);font-size:17px;display:flex;align-items:center;gap:8px}
+.flow span::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+
+/* Rubrics as folder tabs */
+.rubrics{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding-top:30px}
+.folder{position:relative;border-radius:6px 26px 26px 26px;padding:34px;border-top:8px solid var(--c);background:var(--panel);box-shadow:0 30px 60px -36px rgba(6,42,46,.45);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.folder .ftab{position:absolute;top:-40px;left:-1px;height:40px;padding:0 22px;border-radius:14px 14px 0 0;background:var(--c);color:var(--ci);font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center}
+.folder h3{font-size:34px;font-weight:800;margin-bottom:10px}
+.folder p{color:var(--ink2);margin:0 0 16px}
+.folder .stats{display:flex;gap:26px;margin:18px 0;flex-wrap:wrap}
+.folder .stats div{font-weight:700;color:var(--muted);font-size:14px}.folder .stats b{display:block;font-family:var(--display);font-size:40px;color:var(--ink);line-height:1}
+.folder ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.folder li{background:var(--soft);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:650}
+
+/* Install */
+.install{background:var(--night);color:var(--nink);position:relative;overflow:hidden}
+.install::before{content:"";position:absolute;right:-180px;top:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(242,169,59,.25),transparent 65%)}
+.install .kicker{color:var(--aqua)}.install h2{color:#fff}.install .sub{color:var(--nmuted)}
+.steps{position:relative;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s}
+.steps li{counter-increment:s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px 18px;font-size:15px;color:var(--nmuted)}
+.steps li::before{content:counter(s,decimal-leading-zero);display:block;font-family:var(--display);font-size:40px;font-weight:800;color:var(--gold);line-height:1;margin-bottom:12px}
+.steps strong{color:#fff}
+.steps code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;color:#fff;font-size:.9em}
+.install .cta{margin-top:34px;position:relative}
+
+.honest{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:34px}
+.honest .badge{width:64px;height:64px;border-radius:20px;background:var(--gold);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:30px;color:var(--goldink)}
+.honest h3{font-size:28px;font-weight:800;margin-bottom:8px}.honest p{margin:0;color:var(--ink2)}
+
+footer{background:var(--night);color:var(--nmuted);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:34px;padding-bottom:40px}
+footer strong{color:#fff}footer a{color:#fff}
+
+@media (max-width:980px){
+  .hero-grid,.rubrics,.t-wide{grid-template-columns:1fr}
+  .shot{margin-top:10px}.browser{transform:none}.f1{left:8px}.f2{right:8px}
+  .bento{grid-template-columns:1fr 1fr}.t-big{grid-column:span 2;grid-row:auto}.t-gold,.t-aqua,.t-3{grid-column:span 1}.t-wide{grid-column:span 2}
+  .steps{grid-template-columns:1fr 1fr}
+  .rubrics{gap:56px}
+}
+@media (max-width:620px){
+  .wrap{padding:0 16px}.nav ul{display:none}
+  .split{grid-template-columns:1fr}.panel{display:none}
+  .bento{grid-template-columns:1fr}.t-big,.t-gold,.t-aqua,.t-3,.t-wide{grid-column:auto}
+  .steps{grid-template-columns:1fr}.honest{grid-template-columns:1fr}
+  section{padding:70px 0}.folder{padding:26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="nav">
+      <a class="brand" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0b6e6d"/><circle cx="21" cy="21" r="11" fill="none" stroke="#fff" stroke-width="4"/><path d="M29 29l9 9" stroke="#f2a93b" stroke-width="5" stroke-linecap="round"/><path d="M15.5 21.5l4 4 7-8" fill="none" stroke="#f2a93b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>OpenCourse Auditor</a>
+      <nav aria-label="Site"><ul><li><a href="#features">Features</a></li><li><a href="#rubrics">Rubrics</a></li><li><a href="#install">Install</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="accessibility.html">Accessibility</a></li></ul></nav>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><b>v1.0.1</b> Free · open access · private by design</span>
+        <h1>Audit any course <span class="hl">as you browse</span> it.</h1>
+        <p class="lead">A browser extension that sits beside the course, scans each page you visit, suggests rubric ratings with evidence, and turns your review into issues reports, correction plans and side-by-side comparisons.</p>
+        <div class="cta">
+          <a class="btn gold" href="opencourse-auditor.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Download for Chrome &amp; Edge</a>
+          <a class="btn ghost" href="#install">How to install</a>
+        </div>
+        <div class="trust"><span><i></i>Moodle · Canvas · Blackboard · Brightspace</span><span><i style="background:var(--gold)"></i>No account, no tracking, no AI</span></div>
+      </div>
+      <div class="shot" role="img" aria-label="Product illustration: a course page with an image outlined in red for missing alt text and a link outlined in orange, beside the OpenCourse Auditor side panel suggesting a Not met rating">
+        <div class="browser">
+          <div class="chrome"><i></i><i></i><i></i><span>lms.university.edu/course/week-3</span></div>
+          <div class="split">
+            <div class="course">
+              <div class="ctitle">Week 3 · Assessment for Learning</div>
+              <div class="ln" style="width:92%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:86%"></div>
+              <div class="img"></div>
+              <div class="ln" style="width:70%"></div><div class="ln" style="width:88%"></div>
+              <span class="lk">Click here</span>
+              <div class="ln" style="width:60%;margin-top:12px"></div><div class="ln" style="width:75%"></div>
+            </div>
+            <div class="panel">
+              <div class="ph">OpenCourse Auditor</div><div class="rb"></div>
+              <div class="bd">
+                <span class="scan">Scan this page</span>
+                <div class="mini"><span class="tab">3</span><strong>Images have meaningful alt text</strong><div class="sg">Suggests <b>Not met</b> · 2 of 4 failed</div><div class="pills"><b>Met</b><b>Partly</b><b class="r">Not met</b></div></div>
+                <div class="mini" style="--acc:#1f6fb0"><span class="tab">12</span><strong>Keyboard access</strong><div class="pills" style="margin-top:4px"><b class="g">Met</b><b>Partly</b><b>Not met</b></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="float f1"><span class="n">10</span>issues found<br>on this page</div>
+        <div class="float f2"><span class="n">22</span>rubric checks</div>
+      </div>
+    </div>
+  </div>
+  <div class="madras" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+<section id="features">
+  <div class="wrap">
+    <p class="kicker">What it does</p>
+    <h2>The scan measures. You make the judgement.</h2>
+    <p class="sub">Every suggestion shows its reasons and every rating is yours. That makes a review faster and more consistent, and backs each rating with evidence.</p>
+    <div class="bento">
+      <div class="tile t-big">
+        <span class="tag">Scan as you browse</span>
+        <h3 style="font-size:34px">Fourteen checks on every page you sample, including inside LMS frames.</h3>
+        <p>Press <strong style="color:#fff">Scan this page</strong> or Alt+Shift+S. Problems are outlined on the page, and <em>Show on page</em> jumps straight to each one.</p>
+        <ul><li>Image alt text</li><li>Heading structure</li><li>Link text</li><li>Colour contrast</li><li>Captions &amp; transcripts</li><li>Linked documents</li><li>Form labels</li><li>Keyboard &amp; focus</li><li>Zoom &amp; reflow</li><li>Page language &amp; titles</li><li>Frames &amp; tables</li><li>Third-party tools</li><li>Reading ease</li><li>Support &amp; workload signals</li></ul>
+      </div>
+      <div class="tile t-gold"><span class="tag">Correction plan</span><h3>Fixes, prioritised.</h3><p>Step-by-step corrections, where each problem was found, and columns for owner, due date and status.</p></div>
+      <div class="tile t-aqua"><span class="tag">Image review</span><h3>See every image.</h3><p>A gallery of course images with their alt text, so you can judge whether each description is meaningful.</p></div>
+      <div class="tile t-3 sky"><span class="tag">Compare</span><h3>2–4 courses side by side</h3><p>Shared strengths, common gaps for staff development, and good practice one course could share with another.</p></div>
+      <div class="tile t-3 plum"><span class="tag">Batch</span><h3>One course or many</h3><p>Paste a list of pages or <code>course, URL</code> lines, and each one is scanned in the background.</p></div>
+      <div class="tile t-3 leaf"><span class="tag">Your rubric</span><h3>Bring your own</h3><p>Upload a CSV or JSON rubric and link its items to the automated checks. A template is included.</p></div>
+      <div class="tile t-wide">
+        <div><span class="tag">Reports</span><h3 style="font-size:30px">From review to action in one click.</h3><p>Print to PDF, download for Word, or export CSV for your own tracking.</p></div>
+        <div class="flow"><span style="--c:var(--teal)">Review report</span><span style="--c:var(--coral)">Issues report</span><span style="--c:var(--gold)">Correction plan</span><span style="--c:var(--sky)">Comparison</span><span style="--c:var(--plum)">CSV exports</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rubrics" style="padding-top:40px">
+  <div class="wrap">
+    <p class="kicker">Two open rubrics</p>
+    <h2>Consistent for accessibility. Broad for quality.</h2>
+    <p class="sub">Free to use and share with credit. Organisations can also upload their own rubric.</p>
+    <div class="rubrics">
+      <article class="folder" style="--c:#0b6e6d;--ci:#fff"><span class="ftab">Accessibility</span>
+        <h3>Open Accessibility Rubric</h3>
+        <p>A fixed spot-audit built on OSCQR, WCAG 2.2 AA and Universal Design for Learning. The same 22 checks every time, so results compare across courses, departments and institutions.</p>
+        <div class="stats"><div><b>22</b>checks</div><div><b>3</b>sections</div><div><b>4</b>rating levels</div></div>
+        <ul><li>Accessibility checklist</li><li>Assistive technology spot-checks</li><li>Inclusive design &amp; learner support</li></ul>
+      </article>
+      <article class="folder" style="--c:var(--gold);--ci:var(--goldink)"><span class="ftab">Course quality</span>
+        <h3>Open Course Quality Rubric</h3>
+        <p>A broad, weighted review of course design. A course meets the threshold at 85% of the points, with every essential standard met. Independent work, not affiliated with Quality Matters™.</p>
+        <div class="stats"><div><b>52</b>standards</div><div><b>8</b>areas</div><div><b>85%</b>threshold</div></div>
+        <ul><li>Overview</li><li>Outcomes</li><li>Assessment</li><li>Materials</li><li>Activities</li><li>Technology</li><li>Support</li><li>Accessibility</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="install">
+  <div class="wrap">
+    <p class="kicker">Install</p>
+    <h2>Up and running in a minute.</h2>
+    <p class="sub">The first scan asks for permission to read pages. It's only used to check the pages you open, and nothing leaves your computer.</p>
+    <ol class="steps">
+      <li><strong>Download</strong> the zip and unzip it to get the <code>opencourse-auditor</code> folder.</li>
+      <li><strong>Open</strong> <code>chrome://extensions</code> (or <code>edge://extensions</code> in Edge).</li>
+      <li><strong>Switch on</strong> Developer mode, top right.</li>
+      <li><strong>Load unpacked</strong> and choose the folder.</li>
+      <li><strong>Pin it</strong>, open your course and press <em>Scan this page</em>.</li>
+    </ol>
+    <div class="cta"><a class="btn gold" href="opencourse-auditor.zip" download>Download v1.0.1</a><a class="btn ghost" href="it-deployment.html">Deploying across your institution</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="honest"><div class="badge" aria-hidden="true">!</div><div><h3>What automation can't do</h3>
+      <p>Automated checks find only part of the barriers learners meet. Whether alt text is meaningful, captions are accurate, a PDF is properly tagged, or the teaching is good still needs a person. OpenCourse Auditor makes the human review faster, more consistent and better evidenced. It does not replace it.</p></div></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="madras" aria-hidden="true"></div>
+  <div class="wrap"><span>Created by <strong>Dr. Rohan Jowallah</strong> · OpenCourse Auditor v1.0.0</span><span><a href="privacy.html">Privacy</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="it-deployment.html">IT deployment</a> · <a href="mailto:rohanjowallah@gmail.com">Contact</a> · © Dr. Rohan Jowallah. All rights reserved.</span></div>
+</footer>
+</body>
+</html>
